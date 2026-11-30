@@ -86,9 +86,14 @@ the laugh landing early, fresh angle.
     "somehow", so the surprise is spent before the last clause.
     Weakest on freshness.
 
-Revision note: first draft; see the second commit for the hardening
-revision (docstring expanded, validate hardened). The winning line
-itself is unchanged by that revision.
+Revision note (second commit, hardening only): the draft validated
+length, single line, em dash, and leading/trailing whitespace, but it
+never rejected stray tab or control characters, so a copy-paste slip
+could have shipped an invisible character inside the line; validate()
+now rejects tabs and any other control character, and the docstring
+now records the full head-to-head reasoning for the losing
+candidates. The winning line itself is unchanged: the revision only
+hardens the gate around it.
 """
 
 import os
@@ -110,6 +115,8 @@ def validate(line):
         raise ValueError("entry must not contain an em dash")
     if line != line.strip():
         raise ValueError("entry must not have leading or trailing whitespace")
+    if "\t" in line or any(ord(c) < 32 for c in line):
+        raise ValueError("entry must not contain tabs or control characters")
     return line
 
 
